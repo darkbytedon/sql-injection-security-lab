@@ -1,150 +1,209 @@
-\# SQL Injection Security Lab — Day 8
+# SQL Injection Security Assessment
+
+**Project:** Local SQL Injection Training Lab
+**Assessment date:** 27 November 2026
+**Technology:** Python, Flask and SQLite
+**Environment:** Ubuntu local laboratory
+**Finding:** SQL Injection through unsafe query construction
+**Classification:** Educational portfolio assessment
+
+## 1. Executive Summary
+
+This assessment demonstrates how SQL injection can occur when user input is directly incorporated into an SQL statement.
+
+A deliberately vulnerable Flask application was created in a controlled local environment. Testing showed that a specially crafted username could change the intended query logic and return all three fictional user records.
+
+A separate corrected application used parameterized SQL queries. Repeating the same injection test against the corrected application returned zero records.
+
+Both implementations were tested using automated Python scripts.
+
+## 2. Assessment Objectives
+
+- Demonstrate SQL injection in a controlled application.
+- Identify unsafe SQL query construction.
+- Test normal database searches.
+- Implement parameterized-query remediation.
+- Compare vulnerable and corrected behaviour.
+- Automate security regression tests.
+- Document findings and limitations.
+
+## 3. Scope and Environment
+
+Two Flask applications were assessed:
+
+| Application | File | Port |
+|---|---|---:|
+| Vulnerable demonstration | vulnerable-demo/app.py | 5002 |
+| Corrected application | app.py | 5001 |
+
+Both applications use local SQLite databases and fictional records.
+
+The database contains three users:
+
+| ID | Username | Email |
+|---:|---|---|
+| 1 | alice | alice@example.test |
+| 2 | bob | bob@example.test |
+| 3 | charlie | charlie@example.test |
+
+No third-party applications or real customer records were accessed.
+
+## 4. Vulnerability Description
+
+The vulnerable application inserted user input directly into an SQL query using an f-string.
+
+The unsafe query used the supplied username directly inside the SQL statement.
+
+This allowed specially crafted input to change the intended SQL query logic.
+
+## 5. Vulnerability Reproduction
+
+The following payload was used in the controlled local environment:
+
+`' OR '1'='1' --`
+
+The payload altered the query condition so that it matched all three database records.
+
+### Observed results
+
+| Test | Vulnerable application |
+|---|---:|
+| Normal Alice search | 1 record |
+| SQL injection payload | 3 records |
+
+The returned records included Alice, Bob and Charlie.
+
+This demonstrated that the vulnerable application did not properly separate SQL instructions from user-supplied input.
+
+## 6. Root Cause Analysis
+
+The root cause was unsafe query construction.
+
+The vulnerable application treated user-controlled input as part of the SQL statement instead of passing it separately as a parameter.
+
+This allowed input to modify the intended query logic.
 
 
+## 7. Remediation
 
-\*\*Project:\*\* Local SQL Injection Training Lab  
+The corrected application uses a parameterized SQLite query.
 
-\*\*Researcher:\*\* Donald Victor Muchura  
-
-\*\*Environment:\*\* Python, Flask, SQLite  
-
-\*\*Date:\*\* 30 October 2026
-
-
-
-\## 1. Objective
-
-
-
-To understand SQL injection, demonstrate how unsafe SQL query construction can expose database records, and implement parameterized queries to prevent the demonstrated vulnerability.
-
-
-
-\## 2. Lab Environment
-
-
-
-\- Python
-
-\- Flask
-
-\- SQLite
-
-\- Localhost: `127.0.0.1:5001`
-
-\- Fictional user records
-
-\- Local testing only
-
-
-
-\## 3. Vulnerability Identified
-
-
-
-The original `/search` endpoint directly inserted user input into an SQL query using string interpolation.
-
-
-
-This allowed specially crafted input to alter the intended SQL query logic.
-
-
-
-\*\*Impact demonstrated:\*\* A crafted username returned all three fictional user records instead of only the requested account.
-
-
-
-\## 4. Remediation
-
-
-
-The vulnerable query was replaced with a parameterized SQLite query:
-
-
-
-```python
-
-query = """
-
-&#x20;   SELECT id, username, email
-
-&#x20;   FROM users
-
-&#x20;   WHERE username = ?
-
-"""
-
-
-
-rows = conn.execute(query, (username,)).fetchall()
-
-```
-
-
+The SQL statement uses a question-mark placeholder, and the username is supplied separately as a parameter.
 
 This separates SQL instructions from user-supplied values.
 
+The corrected implementation uses the parameterized query in app.py rather than directly inserting input into the SQL statement.
+
+### Remediation benefits
+
+- User input is treated as data rather than executable SQL syntax.
+- The demonstrated injection payload no longer changes the query logic.
+- Normal username searches continue to work.
+- The corrected application returns no matching records for the tested injection payload.
+
+## 8. Retesting Results
+
+The same SQL injection payload was tested against both implementations.
+
+| Test | Vulnerable application | Corrected application |
+|---|---:|---:|
+| Normal Alice search | 1 record | 1 record |
+| SQL injection payload | 3 records | 0 records |
+| Unknown username | Not included | 0 records |
+
+The corrected application successfully prevented the specific injection demonstrated.
+
+## 9. Automated Security Testing
+
+Two automated test suites were executed.
+
+### Original integration tests
+
+Command: `python test_sqli.py`
+
+Result: **4/4 tests passed.**
+
+The tests covered:
+- Normal Alice search.
+- Normal Bob search.
+- Unknown username.
+- Safe handling of the SQL injection payload.
+
+### Before-and-after assessment tests
+
+Command: `python -m unittest -v test_sqli_assessment.py`
+
+Result: **5/5 tests passed.**
+
+The tests verified:
+- Normal Alice search against the vulnerable application.
+- Expected injection behaviour in the vulnerable application.
+- Normal Alice search against the corrected application.
+- Rejection of the injection payload by the corrected application.
+- Handling of unknown usernames.
+
+**Combined result: 9/9 tests passed.**
+
+The test results are preserved in:
+
+- `evidence/sqli-integration-tests.txt`
+- `evidence/sqli-assessment-tests.txt`
+
+Passing these tests verifies the specific scenarios exercised. It does not prove that every possible SQL injection vulnerability has been eliminated.
 
 
-\## 5. Automated Security Testing
+## 10. Historical Context and Evidence Integrity
 
+The original GitHub repository history contains the corrected parameterized-query implementation.
 
+The vulnerable application in `vulnerable-demo/app.py` was created separately on 27 November 2026 to reproduce the SQL injection condition in a controlled educational environment.
 
-Four automated tests were executed:
+The corrected implementation remains in `app.py`.
 
+The before-and-after test results documented in this report come from these two separately maintained applications.
 
+The report does not claim that the original published application was historically exploited or that Git history proves an earlier vulnerability.
 
-| Test | Result |
+## 11. Limitations and Recommendations
 
-|---|---|
+This assessment was limited to a small Flask application using SQLite and three fictional user records.
 
-| Normal Alice search | PASS |
+It was not a complete penetration test or production security audit.
 
-| Normal Bob search | PASS |
+The assessment tested a specific SQL injection payload against one search endpoint. It did not examine every possible database query or application endpoint.
 
-| Unknown username | PASS |
+### Security recommendations
 
-| SQL injection attempt | PASS |
+1. Use parameterized queries for database operations.
+2. Avoid inserting user-controlled input directly into SQL statements.
+3. Apply least privilege to database accounts.
+4. Handle database errors without exposing sensitive internal details.
+5. Perform security regression testing after database-related changes.
+6. Review all database access paths, not only the tested search endpoint.
 
+No production severity rating is assigned because no production application or real data exposure was assessed.
 
+## 12. Conclusion
 
-\*\*Final result: 4/4 tests passed.\*\*
+The assessment reproduced a SQL injection vulnerability in an intentionally vulnerable local application.
 
+The vulnerable implementation returned three fictional user records for a crafted input, while the corrected parameterized-query implementation returned zero records for the same payload.
 
+Both automated test suites passed, producing nine successful test checks.
 
-\## 6. Security Findings
+This project demonstrates practical experience in SQL injection analysis, Python, Flask, SQLite, parameterized-query remediation, automated security testing and technical documentation.
 
+## Disclaimer
 
+This is an educational cybersecurity assessment using fictional data and locally controlled applications.
 
-The original implementation was vulnerable to the demonstrated SQL injection payload.
+The vulnerable demonstration must not be deployed publicly.
 
+This report is not a client engagement or a production penetration-testing report.
 
+---
 
-After remediation, the same payload was treated as ordinary input and returned no matching records.
-
-
-
-\## 7. Conclusion
-
-
-
-This exercise demonstrated how SQL injection occurs when user input is directly incorporated into SQL statements.
-
-
-
-Parameterized queries successfully prevented the specific injection demonstrated in this local lab.
-
-
-
-The tests provide evidence that the tested behavior was corrected. They do not constitute a complete security audit or prove that all possible SQL injection vulnerabilities have been eliminated.
-
-
-
-\## 8. Scope and Ethics
-
-
-
-All testing was performed on a locally hosted application using fictional data. No third-party systems or real user accounts were accessed.
-
-
+**Programme:** 60 Days of Cybersecurity Learning
+**Project:** SQL Injection Security Assessment
+**Assessment date:** 27 November 2026
 

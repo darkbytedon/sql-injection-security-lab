@@ -1,0 +1,10 @@
+test_remediated_injection_returns_no_records (test_sqli_assessment.SQLInjectionAssessmentTests.test_remediated_injection_returns_no_records) ... ok
+test_remediated_normal_alice_search (test_sqli_assessment.SQLInjectionAssessmentTests.test_remediated_normal_alice_search) ... ok
+test_remediated_unknown_username_returns_no_records (test_sqli_assessment.SQLInjectionAssessmentTests.test_remediated_unknown_username_returns_no_records) ... ok
+test_vulnerable_injection_returns_all_three_records (test_sqli_assessment.SQLInjectionAssessmentTests.test_vulnerable_injection_returns_all_three_records) ... ok
+test_vulnerable_normal_alice_search (test_sqli_assessment.SQLInjectionAssessmentTests.test_vulnerable_normal_alice_search) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.123s
+
+OK

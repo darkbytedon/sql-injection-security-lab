@@ -1,0 +1,7 @@
+PASS: Normal Alice search
+PASS: Normal Bob search
+PASS: Unknown username
+PASS: SQL injection attempt is safely handled
+
+Results: 4/4 tests passed.
+Failures: 0
